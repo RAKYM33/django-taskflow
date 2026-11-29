@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>TaskFlow</title>
+    <link rel="stylesheet" href="{% static 'tasks/styles.css' %}">
+</head>
+<body>
+
+    <h1>TaskFlow</h1>
+
+    <h2>Nueva tarea</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Añadir tarea</button>
+    </form>
+
+    <hr>
+
+    <h2>Mis tareas</h2>
+    <div>
+    <a href="?status=all">Todas</a> |
+    <a href="?status=pending">Pendientes</a> |
+    <a href="?status=completed">Completadas</a>
+</div>
+    {% for task in tasks %}
+<div class="task-card">
+        <h3>{{ task.title }}</h3>
+        <p>{{ task.description }}</p>
+
+{% if task.completed %}
+    <p class="completed">Completada</p>
+{% else %}
+    <p class="pending">Pendiente</p>
+    {% endif %}
+<form method="POST" action="{% url 'toggle_task' task.id %}">
+    {% csrf_token %}
+
+    {% if task.completed %}
+    <button class="btn-complete" type="submit">Marcar como pendiente</button>
+    {% else %}
+    <button class="btn-complete" type="submit">Completar tarea</button>
+    {% endif %}
+</form>
+
+       
+<form method="POST" action="{% url 'delete_task' task.id %}">
+    {% csrf_token %}
+    <button class="btn-delete" type="submit" onclick="return confirm('¿Seguro que quieres eliminar esta tarea?')">
+        Eliminar tarea
+    </button>
+</form>
+
+<a class="btn-edit" href="{% url 'edit_task' task.id %}">Editar tarea</a>
+  </div>
+{% empty %}
+        <p>No hay tareas disponibles.</p>
+    {% endfor %}
+
+</body>
+</html>
