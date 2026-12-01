@@ -3,21 +3,49 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Editar tarea - TaskFlow</title>
-    <link rel="stylesheet" href="{% static 'tasks/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'tasks/styles.css' %}?v=7">
 </head>
-<body>
+<body class="auth-page">
 
-    <h1>Editar tarea</h1>
+    <div class="auth-container">
 
-    <form method="POST">
-        {% csrf_token %}
-        {{ form.as_p }}
+        <div class="auth-logo">
+            taskflow<span>.</span>
+        </div>
 
-        <button type="submit">Guardar cambios</button>
-    </form>
+        <div class="auth-card">
 
-    <a href="{% url 'task_list' %}">Cancelar</a>
+            <h2>Editar tarea.</h2>
+
+            <p class="auth-subtitle">
+                Los pequeños cambios hacen grandes proyectos.
+            </p>
+
+            <div class="task-context">
+                <p>Tablero: <strong>{{ board.name }}</strong></p>
+                <p>Tarea: <strong>{{ task.title }}</strong></p>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+
+                <button type="submit" class="auth-button">
+                    Guardar cambios
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <a href="{% url 'board_detail' board.id %}">
+                    ← Cancelar y volver al tablero
+                </a>
+            </div>
+
+        </div>
+
+    </div>
 
 </body>
 </html>

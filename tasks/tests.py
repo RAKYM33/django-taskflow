@@ -1,62 +1,65 @@
 from django.test import TestCase
-from .models import Task
+from django.contrib.auth import get_user_model
+from django.urls import reverse
+from .models import Board, TaskList, Task
 
 
-class TaskModelTest(TestCase):
-
-    def test_create_task(self):
-        task = Task.objects.create(
-            title="Tarea de prueba",
-            description="Probando el modelo Task"
-        )
-
-        self.assertEqual(task.title, "Tarea de prueba")
-        self.assertFalse(task.completed)
-class TaskViewsTest(TestCase):
+class SecurityTests(TestCase):
 
     def setUp(self):
+        User = get_user_model()
+
+        self.owner = User.objects.create_user(
+            username="propietario",
+            password="TestPassword123!"
+        )
+
+        self.outsider = User.objects.create_user(
+            username="externo",
+            password="TestPassword123!"
+        )
+
+        self.board = Board.objects.create(
+            name="Tablero privado",
+            owner=self.owner
+        )
+
+        self.column = TaskList.objects.create(
+            board=self.board,
+            name="Pendiente"
+        )
+
         self.task = Task.objects.create(
-            title="Estudiar Django",
-            description="Repasar las clases"
+            title="Tarea privada",
+            task_list=self.column
         )
 
-    def test_task_list(self):
-        response = self.client.get('/')
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Estudiar Django")
+        self.client.force_login(self.outsider)
 
-    def test_create_task(self):
-        self.client.post('/', {
-            'title': 'Nueva tarea',
-            'description': 'Descripción de prueba'
-        })
+    def test_private_board(self):
+        response = self.client.get(
+            reverse("board_detail", args=[self.board.id])
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_private_task_edit(self):
+        response = self.client.get(
+            reverse("edit_task", args=[self.task.id])
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_private_task_delete(self):
+        response = self.client.post(
+            reverse("delete_task", args=[self.task.id])
+        )
+        self.assertEqual(response.status_code, 404)
         self.assertTrue(
-            Task.objects.filter(title='Nueva tarea').exists()
-        )
-
-    def test_toggle_task(self):
-        self.client.post(f'/toggle/{self.task.id}/')
-        self.task.refresh_from_db()
-        self.assertTrue(self.task.completed)
-
-    def test_edit_task(self):
-        self.client.post(f'/edit/{self.task.id}/', {
-            'title': 'Tarea modificada',
-            'description': 'Nueva descripción'
-        })
-        self.task.refresh_from_db()
-        self.assertEqual(self.task.title, 'Tarea modificada')
-
-    def test_delete_task(self):
-        self.client.post(f'/delete/{self.task.id}/')
-        self.assertFalse(
             Task.objects.filter(id=self.task.id).exists()
         )
 
-    def test_filter_pending(self):
-        response = self.client.get('/?status=pending')
-        self.assertContains(response, 'Estudiar Django')
-
-    def test_filter_completed(self):
-        response = self.client.get('/?status=completed')
-        self.assertNotContains(response, 'Estudiar Django')        
+    def test_private_task_move(self):
+        response = self.client.post(
+            reverse("move_task", args=[self.task.id]),
+            {"column_id": self.column.id}
+        )
+        self.assertEqual(response.status_code, 404)

@@ -1,0 +1,257 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ board.name }} - TaskFlow</title>
+    <link rel="stylesheet" href="{% static 'tasks/styles.css' %}?v=3">
+</head>
+
+<body class="workspace">
+
+    <header class="navbar">
+        <a href="{% url 'board_list' %}" class="brand">
+            taskflow<span>.</span>
+        </a>
+
+        <div class="nav-right">
+            <a href="{% url 'board_list' %}" class="nav-link">
+                Mis tableros
+            </a>
+
+            <div class="avatar" title="{{ request.user.username }}">
+                {{ request.user.username|slice:":2"|upper }}
+            </div>
+        </div>
+    </header>
+
+    <main class="workspace-content">
+
+        <div class="breadcrumb">
+            Mi espacio de trabajo / Tableros
+        </div>
+
+        <section class="board-header">
+
+            <div>
+                <span class="eyebrow">ESPACIO DE TRABAJO</span>
+                <h1 class="board-title">{{ board.name }}</h1>
+                <p class="board-description">{{ board.description }}</p>
+            </div>
+
+        </section>
+
+        <div class="board-toolbar">
+
+            <div class="members-group">
+
+                <div class="avatar owner-avatar"
+                     title="Propietario: {{ board.owner.username }}">
+                    {{ board.owner.username|slice:":2"|upper }}
+                </div>
+
+                {% for member in board.members.all %}
+                    <div class="avatar member-avatar"
+                         title="{{ member.username }}">
+                        {{ member.username|slice:":2"|upper }}
+                    </div>
+                {% endfor %}
+
+                <span class="members-label">Equipo del proyecto</span>
+
+            </div>
+
+            {% if request.user == board.owner %}
+                <div class="board-actions">
+
+                    <a href="{% url 'add_member' board.id %}"
+                       class="btn-secondary">
+                        + Miembro
+                    </a>
+
+                    <a href="{% url 'create_column' board.id %}"
+                       class="btn-edit">
+                        + Nueva columna
+                    </a>
+
+                </div>
+            {% endif %}
+
+        </div>
+
+        <div class="kanban-board">
+
+            {% for column in columns %}
+
+                <div class="kanban-column"
+                     data-column-id="{{ column.id }}">
+
+                    <div class="column-header">
+
+                        <div class="column-heading">
+
+                            <span class="status-dot
+                                {% if column.name == 'Pendiente' %}status-pending
+                                {% elif column.name == 'En progreso' %}status-progress
+                                {% elif column.name == 'Completado' %}status-completed
+                                {% else %}status-custom{% endif %}">
+                            </span>
+
+                            <h3>{{ column.name }}</h3>
+
+                        </div>
+
+                        <span class="task-count">
+                            {{ column.tasks.count }}
+                        </span>
+
+                    </div>
+
+                    {% for task in column.tasks.all %}
+
+                        <div class="task"
+                             draggable="true"
+                             data-task-id="{{ task.id }}"
+                             data-move-url="{% url 'move_task' task.id %}">
+
+                            <span class="priority-badge priority-{{ task.priority }}">
+                                ● {{ task.get_priority_display }}
+                            </span>
+
+                            <h4 class="task-title">
+                                {{ task.title }}
+                            </h4>
+
+                            {% if task.description %}
+                                <p class="task-description">
+                                    {{ task.description }}
+                                </p>
+                            {% endif %}
+
+                            {% if task.labels %}
+                                <div class="task-labels">
+                                    <span class="label-chip">
+                                        {{ task.labels }}
+                                    </span>
+                                </div>
+                            {% endif %}
+
+                            <div class="task-footer">
+
+                                <span class="task-date">
+
+                                    <svg width="15" height="15"
+                                         viewBox="0 0 24 24"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="1.7">
+                                        <rect x="3" y="5" width="18"
+                                              height="16" rx="3"/>
+                                        <path d="M16 3v4M8 3v4M3 10h18"/>
+                                    </svg>
+
+                                    {% if task.due_date %}
+                                        {{ task.due_date|date:"d/m/Y" }}
+                                    {% else %}
+                                        Sin fecha
+                                    {% endif %}
+
+                                </span>
+
+                                {% if task.assigned_to %}
+                                    <div class="avatar task-avatar"
+                                         title="{{ task.assigned_to.username }}">
+                                        {{ task.assigned_to.username|slice:":2"|upper }}
+                                    </div>
+                                {% else %}
+                                    <span class="unassigned">
+                                        Sin asignar
+                                    </span>
+                                {% endif %}
+
+                            </div>
+
+                            <div class="task-actions">
+
+                                <a href="{% url 'edit_task' task.id %}"
+                                   class="icon-button"
+                                   title="Editar tarea"
+                                   aria-label="Editar tarea">
+
+                                    <svg width="17" height="17"
+                                         viewBox="0 0 24 24"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="1.7"
+                                         stroke-linecap="round"
+                                         stroke-linejoin="round">
+                                        <path d="M12 20h9"/>
+                                        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4Z"/>
+                                    </svg>
+
+                                </a>
+
+                                <form method="post"
+                                      action="{% url 'delete_task' task.id %}"
+                                      onsubmit="return confirm('¿Seguro que quieres eliminar esta tarea?');">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="icon-button delete-icon"
+                                            title="Eliminar tarea"
+                                            aria-label="Eliminar tarea">
+
+                                        <svg width="17" height="17"
+                                             viewBox="0 0 24 24"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             stroke-width="1.7"
+                                             stroke-linecap="round"
+                                             stroke-linejoin="round">
+                                            <path d="M3 6h18M9 6V3h6v3"/>
+                                            <path d="M5 6l1 15h12l1-15"/>
+                                            <path d="M10 10v7M14 10v7"/>
+                                        </svg>
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    {% empty %}
+
+                        <p class="empty-column">
+                            Sin tareas
+                        </p>
+
+                    {% endfor %}
+
+                    <a href="{% url 'create_task' column.id %}"
+                       class="btn-edit">
+                        + Añadir tarea
+                    </a>
+
+                </div>
+
+            {% empty %}
+
+                <p>Todavía no hay columnas.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </main>
+
+    {% csrf_token %}
+
+    <script src="{% static 'tasks/board.js' %}"></script>
+
+</body>
+</html>

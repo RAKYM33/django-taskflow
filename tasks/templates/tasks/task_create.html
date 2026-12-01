@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nueva tarea - TaskFlow</title>
+    <link rel="stylesheet" href="{% static 'tasks/styles.css' %}?v=6">
+</head>
+<body class="auth-page">
+
+    <div class="auth-container">
+
+        <div class="auth-logo">
+            taskflow<span>.</span>
+        </div>
+
+        <div class="auth-card">
+
+            <h2>Nueva tarea.</h2>
+
+            <p class="auth-subtitle">
+                Organiza tus ideas y empieza a avanzar.
+            </p>
+
+            <div class="task-context">
+                <p>Tablero: <strong>{{ board.name }}</strong></p>
+                <p>Columna: <strong>{{ column.name }}</strong></p>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+
+                <button type="submit" class="auth-button">
+                    Crear tarea
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <a href="{% url 'board_detail' board.id %}">
+                    ← Volver al tablero
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,138 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis tableros - TaskFlow</title>
+    <link rel="stylesheet" href="{% static 'tasks/styles.css' %}?v=3">
+</head>
+
+<body class="workspace">
+
+    <nav class="navbar">
+        <a href="{% url 'board_list' %}" class="brand">
+            taskflow<span>.</span>
+        </a>
+
+        <div class="nav-right">
+
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-button">
+                    Cerrar sesión
+                </button>
+            </form>
+
+            <div class="avatar" title="{{ request.user.username }}">
+                {{ request.user.username|slice:":2"|upper }}
+            </div>
+
+        </div>
+    </nav>
+
+    <main class="workspace-content">
+
+        <div class="dashboard-header">
+
+            <span class="eyebrow">MI ESPACIO DE TRABAJO</span>
+
+            <h1 class="board-title">Mis tableros</h1>
+
+            <p class="board-description">
+                Hola, {{ request.user.username }}.
+                Organiza tus proyectos y trabaja en equipo.
+            </p>
+
+        </div>
+
+        <div class="dashboard-section">
+
+            <div class="section-heading">
+                <h2>Tus proyectos</h2>
+                <span class="project-count">
+                    {{ boards|length }} tableros
+                </span>
+            </div>
+
+            <div class="boards-grid">
+
+                {% for board in boards %}
+
+                    <a href="{% url 'board_detail' board.id %}"
+                       class="board-card">
+
+                        <div class="board-card-icon">
+                            <svg width="24" height="24"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.7">
+                                <rect x="3" y="3" width="18" height="18" rx="4"/>
+                                <path d="M9 3v18M15 3v18"/>
+                            </svg>
+                        </div>
+
+                        <h3>{{ board.name }}</h3>
+
+                        <p>
+                            {{ board.description|default:"Sin descripción"|truncatechars:100 }}
+                        </p>
+
+                        <div class="board-card-footer">
+
+                            <div class="board-owner">
+                                <div class="avatar task-avatar">
+                                    {{ board.owner.username|slice:":2"|upper }}
+                                </div>
+
+                                <span>{{ board.owner.username }}</span>
+                            </div>
+
+                            <span class="board-arrow">↗</span>
+
+                        </div>
+
+                    </a>
+
+                {% empty %}
+
+                    <p class="empty-dashboard">
+                        Todavía no tienes proyectos.
+                        Crea tu primer tablero para empezar.
+                    </p>
+
+                {% endfor %}
+
+                <details class="new-board-card"
+                    {% if form.errors %}open{% endif %}>
+
+                    <summary>
+                        <div class="new-board-icon">+</div>
+                        <h3>Nuevo tablero</h3>
+                        <p>Crea un nuevo proyecto</p>
+                    </summary>
+
+                    <form method="post" class="new-board-form">
+
+                        {% csrf_token %}
+
+                        {{ form.as_p }}
+
+                        <button type="submit" class="create-board-button">
+                            Crear tablero
+                        </button>
+
+                    </form>
+
+                </details>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

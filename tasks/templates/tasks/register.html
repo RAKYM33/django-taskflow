@@ -1,0 +1,88 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear cuenta - TaskFlow</title>
+    <link rel="stylesheet" href="{% static 'tasks/styles.css' %}?v=4">
+</head>
+
+<body class="auth-page">
+
+    <main class="auth-container">
+
+        <div class="auth-brand">
+            taskflow<span>.</span>
+        </div>
+
+        <div class="auth-card">
+
+            <div class="auth-header">
+                <h1>Empieza algo grande.</h1>
+                <p>Crea tu cuenta y organiza tus proyectos.</p>
+            </div>
+
+            <form method="post" class="auth-form">
+
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+
+                <div class="auth-field">
+                    <label for="{{ form.username.id_for_label }}">
+                        Nombre de usuario
+                    </label>
+
+                    {{ form.username }}
+                    {{ form.username.errors }}
+                </div>
+
+                <div class="auth-field">
+                    <label for="{{ form.password1.id_for_label }}">
+                        Contraseña
+                    </label>
+
+                    {{ form.password1 }}
+                    {{ form.password1.errors }}
+
+                    <div class="auth-help">
+                        {{ form.password1.help_text }}
+                    </div>
+                </div>
+
+                <div class="auth-field">
+                    <label for="{{ form.password2.id_for_label }}">
+                        Confirmar contraseña
+                    </label>
+
+                    {{ form.password2 }}
+                    {{ form.password2.errors }}
+                </div>
+
+                <button type="submit" class="auth-button">
+                    Crear cuenta
+                </button>
+
+            </form>
+
+            <div class="auth-divider"></div>
+
+            <p class="auth-switch">
+                ¿Ya tienes una cuenta?
+                <a href="{% url 'login' %}">
+                    Iniciar sesión
+                </a>
+            </p>
+
+        </div>
+
+        <footer class="auth-footer">
+            TaskFlow · Organiza. Colabora. Avanza.
+        </footer>
+
+    </main>
+
+</body>
+</html>

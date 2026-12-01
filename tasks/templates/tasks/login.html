@@ -1,0 +1,79 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión - TaskFlow</title>
+    <link rel="stylesheet" href="{% static 'tasks/styles.css' %}?v=4">
+</head>
+
+<body class="auth-page">
+
+    <main class="auth-container">
+
+        <div class="auth-brand">
+            taskflow<span>.</span>
+        </div>
+
+        <div class="auth-card">
+
+            <div class="auth-header">
+                <h1>Bienvenido de nuevo.</h1>
+                <p>Tu espacio para organizar grandes ideas.</p>
+            </div>
+
+            <form method="post" class="auth-form">
+
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+
+                <div class="auth-field">
+                    <label for="{{ form.username.id_for_label }}">
+                        Usuario
+                    </label>
+
+                    {{ form.username }}
+                    {{ form.username.errors }}
+                </div>
+
+                <div class="auth-field">
+                    <label for="{{ form.password.id_for_label }}">
+                        Contraseña
+                    </label>
+
+                    {{ form.password }}
+                    {{ form.password.errors }}
+                </div>
+
+                {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                {% endif %}
+
+                <button type="submit" class="auth-button">
+                    Iniciar sesión
+                </button>
+
+            </form>
+
+            <div class="auth-divider"></div>
+
+            <p class="auth-switch">
+                ¿No tienes una cuenta?
+                <a href="{% url 'register' %}">
+                    Regístrate
+                </a>
+            </p>
+
+        </div>
+
+        <footer class="auth-footer">
+            TaskFlow · Organiza. Colabora. Avanza.
+        </footer>
+
+    </main>
+
+</body>
+</html>
