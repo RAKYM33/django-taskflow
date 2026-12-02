@@ -76,6 +76,25 @@
                         + Nueva columna
                     </a>
 
+                    <a href="{% url 'edit_board' board.id %}"
+                       class="btn-secondary">
+                        Editar tablero
+                    </a>
+
+                    <form method="post"
+                          action="{% url 'delete_board' board.id %}"
+                          onsubmit="return confirm('¿Seguro que quieres eliminar este tablero? Se eliminarán también sus columnas y tareas. Esta acción no se puede deshacer.');">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="btn-secondary"
+                                style="color: #dc5555;">
+                            Eliminar tablero
+                        </button>
+
+                    </form>
+
                 </div>
             {% endif %}
 

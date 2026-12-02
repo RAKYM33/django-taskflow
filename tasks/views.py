@@ -318,3 +318,40 @@ def create_column(request, board_id):
         "form": form,
         "board": board,
     })
+
+@login_required
+def edit_board(request, board_id):
+    board = get_object_or_404(
+        Board,
+        id=board_id,
+        owner=request.user
+    )
+
+    if request.method == "POST":
+        form = BoardForm(request.POST, instance=board)
+
+        if form.is_valid():
+            form.save()
+
+            return redirect("board_detail", board_id=board.id)
+    else:
+        form = BoardForm(instance=board)
+
+    return render(request, "tasks/board_edit.html", {
+        "form": form,
+        "board": board,
+    })
+
+
+@login_required
+@require_POST
+def delete_board(request, board_id):
+    board = get_object_or_404(
+        Board,
+        id=board_id,
+        owner=request.user
+    )
+
+    board.delete()
+
+    return redirect("board_list")

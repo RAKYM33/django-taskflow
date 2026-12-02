@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar tablero - TaskFlow</title>
+    <link rel="stylesheet" href="{% static 'tasks/styles.css' %}?v=7">
+</head>
+<body class="auth-page">
+
+    <div class="auth-container">
+
+        <div class="auth-logo">
+            taskflow<span>.</span>
+        </div>
+
+        <div class="auth-card">
+
+            <h2>Editar tablero.</h2>
+
+            <p class="auth-subtitle">
+                Actualiza la información de tu tablero.
+            </p>
+
+            <div class="task-context">
+                <p>Tablero: <strong>{{ board.name }}</strong></p>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+
+                <button type="submit" class="auth-button">
+                    Guardar cambios
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <a href="{% url 'board_detail' board.id %}">
+                    ← Cancelar y volver al tablero
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
